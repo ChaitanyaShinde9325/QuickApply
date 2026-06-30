@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quick Apply</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      font-size: 13px;
+      background: #fff;
+      color: #1a1a1a;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .logo {
+      width: 28px;
+      height: 28px;
+      background: #000;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .title { font-weight: 600; font-size: 14px; }
+    .subtitle { color: #888; font-size: 11px; margin-top: 1px; }
+
+    .conn {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #ccc; flex-shrink: 0; }
+    .dot--ok { background: #1a7f37; }
+    .dot--err { background: #cf222e; }
+    .dot--checking { background: #f0c929; animation: pulse 1s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    #status-text { color: #888; font-size: 11px; }
+
+    .body { flex: 1; overflow-y: auto; }
+
+    .section-label {
+      padding: 14px 16px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #999;
+    }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: #999;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    #file-list { padding: 0 12px; }
+
+    .file-row {
+      border: 1px solid #f0f0f0;
+      border-radius: 8px;
+      padding: 10px 10px;
+      margin-bottom: 8px;
+    }
+
+    .file-row-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .file-row-top input[type="checkbox"] { flex-shrink: 0; accent-color: #000; }
+
+    .file-name {
+      flex: 1;
+      font-weight: 500;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-confidence {
+      font-size: 11px;
+      color: #888;
+      background: #f5f5f5;
+      border-radius: 5px;
+      padding: 2px 6px;
+      flex-shrink: 0;
+    }
+
+    .file-meta {
+      margin-top: 5px;
+      margin-left: 22px;
+      font-size: 11px;
+      color: #999;
+    }
+
+    .file-preview {
+      margin-top: 8px;
+      margin-left: 22px;
+      background: #0d0d0d;
+      color: #e6e6e6;
+      border-radius: 6px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .op-count {
+      padding: 10px 16px 4px;
+      font-size: 12px;
+      color: #666;
+      font-weight: 500;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px 16px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 0;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    button:disabled { cursor: default; opacity: 0.45; }
+    button:hover:not(:disabled) { opacity: 0.85; }
+
+    .btn-secondary { flex: 1; background: #f0f0f0; color: #1a1a1a; }
+    .btn-primary { flex: 1; background: #000; color: #fff; }
+    .btn-primary--full { flex: 1.4; }
+
+    .footer-nav {
+      border-top: 1px solid #f0f0f0;
+      display: flex;
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border-radius: 0;
+      padding: 12px 0;
+      font-size: 11px;
+      color: #888;
+    }
+
+    .nav-btn.nav-active { color: #1a1a1a; font-weight: 600; background: #fafafa; }
+
+    .panel-placeholder {
+      display: none;
+      padding: 28px 16px;
+      text-align: center;
+      color: #999;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">Q</div>
+    <div>
+      <div class="title">Quick Apply</div>
+      <div class="subtitle">AI Chat → VS Code</div>
+    </div>
+    <div class="conn">
+      <div class="dot dot--checking" id="dot"></div>
+      <span id="status-text">Checking…</span>
+    </div>
+  </div>
+
+  <div class="body">
+    <div id="files-view">
+      <div class="section-label">Detected Files</div>
+      <div class="empty-state" id="empty-state">
+        No code blocks detected yet.<br />Ask the AI anything — every code block becomes applicable.
+      </div>
+      <div id="file-list"></div>
+      <div class="op-count" id="op-count">0 Operations</div>
+      <div class="actions">
+        <button class="btn-secondary" id="preview-btn">Preview</button>
+        <button class="btn-secondary" id="apply-selected-btn" disabled>Apply Selected</button>
+        <button class="btn-primary btn-primary--full" id="apply-all-btn">Apply All</button>
+      </div>
+    </div>
+
+    <div class="panel-placeholder" id="panel-body"></div>
+  </div>
+
+  <div class="footer-nav">
+    <button class="nav-btn nav-active" data-view="files" data-label="Files">Files</button>
+    <button class="nav-btn" data-view="placeholder" data-label="Settings">Settings</button>
+    <button class="nav-btn" data-view="placeholder" data-label="History">History</button>
+    <button class="nav-btn" data-view="placeholder" data-label="Prompt Rules">Prompt Rules</button>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+  "name": "quick-apply",
+  "displayName": "Quick Apply",
+  "description": "One click to apply AI chat code to your VS Code project. No copy-paste.",
+  "version": "0.1.0",
+  "publisher": "quick-apply",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "keywords": ["AI", "ChatGPT", "Claude", "apply", "diff"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "quickApply.start",
+        "title": "Quick Apply: Start Server"
+      },
+      {
+        "command": "quickApply.stop",
+        "title": "Quick Apply: Stop Server"
+      }
+    ],
+    "configuration": {
+      "title": "Quick Apply",
+      "properties": {
+        "quickApply.port": {
+          "type": "number",
+          "default": 54321,
+          "description": "Port the Quick Apply local server listens on."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "package": "npx @vscode/vsce package"
+  }
+}

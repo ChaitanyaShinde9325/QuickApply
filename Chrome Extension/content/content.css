@@ -1,0 +1,60 @@
+.quick-apply-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+}
+
+.quick-apply-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #000;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+  white-space: nowrap;
+}
+
+.quick-apply-btn:hover:not(:disabled) {
+  opacity: 0.82;
+}
+
+.quick-apply-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.quick-apply-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.quick-apply-btn--copy {
+  background: #2a2a2a;
+}
+
+.quick-apply-btn--success {
+  background: #1a7f37;
+}
+
+.quick-apply-btn--error {
+  background: #cf222e;
+}
+
+@media (prefers-color-scheme: light) {
+  .quick-apply-btn {
+    background: #1a1a1a;
+  }
+
+  .quick-apply-btn--copy {
+    background: #4a4a4a;
+  }
+}
